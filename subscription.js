@@ -13,6 +13,7 @@ const detailsForm = document.querySelector('#paymentDetails');
 const cancelButton = document.querySelector('#cancelPaymentClaim');
 let pollTimer;
 let pollCount = 0;
+let displayedClaim = null;
 const purchaseLink = document.querySelector('#purchaseLink');
 const purchaseLinks = [purchaseLink, document.querySelector('#decemberPurchaseLink')];
 const accountStatus = document.querySelector('#subscriptionAccount');
@@ -170,6 +171,8 @@ async function checkAccount() {
   const generation = ++accountCheck;
   clearTimeout(pollTimer);
   signedIn = false;
+  displayedClaim = null;
+  paidButton.textContent = 'Я оплатил';
   returnLink.hidden = true;
   logoutButton.hidden = true;
   accountKey = '';
@@ -249,6 +252,8 @@ function schedulePoll(delay) {
 }
 
 function showClaim(claim) {
+  displayedClaim = claim;
+  paidButton.textContent = claim.status === 'confirmed' ? 'Сообщить о новой оплате' : 'Я оплатил';
   paidButton.disabled = ['searching', 'provisional'].includes(claim.status);
   cancelButton.hidden = !['searching','provisional'].includes(claim.status);
   if (claim.status === 'cancelled') {
@@ -279,7 +284,7 @@ function showClaim(claim) {
     detailsButton.hidden = !detailsForm.hidden;
     detailsButton.textContent='Уточнить данные платежа';
   } else {
-    statusBox.textContent = 'Ищем платёж. Повторно нажимать не нужно — проверяем автоматически.';
+    statusBox.textContent = 'Заявка уже принята. Проверяем оплату автоматически — повторно отправлять её не нужно.';
     statusBox.dataset.state = 'searching';
     detailsButton.hidden = !claim.needsDetails || !detailsForm.hidden;
     if (claim.needsDetails) statusBox.textContent='Пока не удалось найти оплату. Если оплатили, укажите данные покупки. Если только проверяли кнопку, закройте заявку.';
@@ -310,10 +315,12 @@ async function pollClaim() {
 
 paidButton.addEventListener('click', async () => {
   if (!signedIn) return;
+  const newPayment = displayedClaim?.status === 'confirmed';
+  if (newPayment && !confirm('Предыдущая оплата уже подтверждена. Вы совершили ещё один отдельный платёж для продления подписки?')) return;
   paidButton.disabled = true;
   statusBox.textContent = 'Запускаем проверку платежа...';
   try {
-    const result = await request('/payment/start');
+    const result = await request('/payment/start', {newPayment});
     localStorage.setItem(CLAIM_KEY, result.claim.id);
     pollCount = 0;
     showClaim(result.claim);
