@@ -45,6 +45,7 @@ const root=__dirname,origin='https://keden44.com';
   await page.waitForFunction(()=>!document.querySelector('#activate').disabled);
   assert.equal(activations,0,'Login alone must not consume invitation');
   assert.equal(await page.locator('#login').isVisible(),false);
+  assert.match(await page.locator('#identity').textContent(),/fixture@example.invalid/);
   await page.locator('#activate').click();
   await page.getByText('Доступ активирован для аккаунта.',{exact:true}).waitFor();
   assert.equal(activations,1);
