@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id);
 let data=null,generation=0;
 const problems=createProblemPanel({report:reportToolProblem});$('status').after(problems.element);
-const ready=Promise.all([fetch('../payment-types.json?v=classifiers-20261127').then(r=>r.json()),fetch('../templates.json?v=classifiers-20261127').then(r=>r.json())]);
+const ready=Promise.all([fetch('../payment-types.json?v=classifiers-20261127').then(r=>r.json()),fetch('../templates.json?v=origin-20261203').then(r=>r.json())]);
 lucide.createIcons();
 const fmt=(value,digits=2)=>value==null?'—':Number(value).toLocaleString('ru-RU',{maximumFractionDigits:digits,minimumFractionDigits:digits});
 function cell(row,value,cls=''){const td=document.createElement('td');td.textContent=value??'—';td.className=cls;row.append(td);}
@@ -11,7 +11,8 @@ function rows(){
  const items=data.items.filter(item=>[item.number,item.tnved,item.name,item.article].join(' ').toLocaleLowerCase().includes(query));
  $('goodsBody').replaceChildren();
  for(const item of items){const tr=document.createElement('tr');
-  [item.number,item.tnved,item.name,item.article,fmt(item.quantity,3),fmt(item.net,3),fmt(item.invoiceValue),fmt(item.customsValue),item.page].forEach((v,i)=>cell(tr,v,i===2?'description':i>=4?'numeric':''));
+  const originName=originCountryName(item.origin);
+  [item.number,item.tnved,item.name,item.article,originName?`${originName} (${item.origin})`:item.origin||'—',fmt(item.quantity,3),fmt(item.net,3),fmt(item.invoiceValue),fmt(item.customsValue),item.page].forEach((v,i)=>cell(tr,v,i===2?'description':i>=5?'numeric':''));
   $('goodsBody').append(tr);
  }
  $('visibleCount').textContent=`${items.length} из ${data.items.length}`;
@@ -55,6 +56,7 @@ $('download').addEventListener('click',async()=>{
  }catch(error){$('status').textContent=exporting?'Не удалось сформировать Excel. Повторите попытку или сообщите в поддержку.':error.message;if(exporting)problems.show('export_error',data);}finally{$('download').disabled=false;}
 });
 import {parseDeclaration} from '../accounting-engine.js?v=classifiers-20261127';
-import {makeReport} from '../excel-report.js?v=classifiers-20261127';
+import {makeReport} from '../excel-report.js?v=origin-20261203';
+import {originCountryName} from '../country-classifier.js?v=origin-20261203';
 import {requireAccess,recordReport,reportToolProblem} from '../access.js?v=tool-support-20261127';
 import {createProblemPanel,problemFor} from './problem.js?v=tool-support-20261127';

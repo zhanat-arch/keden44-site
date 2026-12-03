@@ -34,7 +34,7 @@ function fakePdf(unit,extra){
    const qtyColumn=profile.id==='classic'?26:profile.id==='extended'?35:80;
    assert.equal(sheet.getCell(row,codeColumn).value,profile.id==='detailed'?unitCodes[unit]:extra?.code||null);
    assert.equal(sheet.getCell(row,qtyColumn).value,extra?Number(extra.quantity.replace(',','.')):null);
-   if(profile.id==='detailed'){assert.equal(sheet.getCell(row,6).value,0.55);assert.equal(sheet.getCell(row,8).value,unit);assert.equal(sheet.getCell(row,79).value,extra?.code||null);assert.equal(profile.headers[77],'Характеристики товара (графа 31)');assert.equal(profile.headers.length,80);}
+   if(profile.id==='detailed'){assert.equal(sheet.getCell(row,6).value,0.55);assert.equal(sheet.getCell(row,8).value,unit);assert.equal(sheet.getCell(row,79).value,extra?.code||null);assert.equal(profile.headers[77],'Характеристики товара (графа 31)');assert.equal(profile.headers.length,81);}
    cases++;
   }
  }

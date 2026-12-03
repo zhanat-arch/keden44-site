@@ -18,11 +18,11 @@ const root=__dirname,origin='https://keden44.com';
   });
   await page.goto(origin+'/tools/accounting/?fixture=private#ignored');
   await page.locator('.k44-footer-inner').waitFor();
-  assert.equal(await page.locator('#profile option[value="detailed"]').textContent(),'Новый отчёт · 80 колонок');
+  assert.equal(await page.locator('#profile option[value="detailed"]').textContent(),'Новый отчёт · 81 колонка');
   assert.equal(await page.evaluate(async()=>{
    const [catalog,profiles]=await Promise.all([fetch('/tools/payment-types.json').then(r=>r.json()),fetch('/tools/templates.json').then(r=>r.json())]);
    const {quantityUnitCode}=await import('/tools/unit-classifier.js');
-   return catalog.currencies.AUD==='036'&&quantityUnitCode('М²',catalog)==='055'&&profiles.find(p=>p.id==='detailed').headers.length===80;
+   return catalog.currencies.AUD==='036'&&quantityUnitCode('М²',catalog)==='055'&&profiles.find(p=>p.id==='detailed').headers.length===81;
   }),true);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
   assert.equal(await page.evaluate(()=>dataLayer.filter(x=>x[0]==='event'&&x[1]==='page_view').length),1);
@@ -31,5 +31,5 @@ const root=__dirname,origin='https://keden44.com';
   await page.screenshot({path:path.join(root,'../../tmp',`accounting-classifiers-${width}.png`),fullPage:true});
   await context.close();
  }}finally{await browser.close();}
- console.log('PASS accounting page 390/1440: classifiers, 80 columns, shared footer, canonical analytics, no overflow or JS errors');
+ console.log('PASS accounting page 390/1440: classifiers, 81 columns, shared footer, canonical analytics, no overflow or JS errors');
 })().catch(e=>{console.error(e);process.exitCode=1;});
