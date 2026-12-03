@@ -24,9 +24,9 @@ const returnLink = document.querySelector('#returnToTool');
 const logoutButton = document.querySelector('#subscriptionLogout');
 const loginStatus = document.querySelector('#loginStatus');
 const retryLogin = document.querySelector('#retryLogin');
-const destinations = new Map([['/tools/accounting/', 'Открыть отчёт бухгалтеру'], ['/tools/audit/', 'Открыть сверку требования'], ['/monitor/', 'Открыть Монитор'], ['/extension/', 'Открыть расширение']]);
+const destinations = new Map([['/tools/accounting/', 'Открыть отчёт бухгалтеру'], ['/tools/audit/', 'Открыть сверку требования'], ['/monitor/', 'Открыть Монитор'], ['/extension/', 'Открыть расширение'], ['/access-invite/', 'Вернуться и активировать доступ'], ['/tools/', 'Открыть инструменты']]);
 const requestedReturn = new URL(location.href).searchParams.get('return');
-const returnPath = destinations.has(requestedReturn) ? requestedReturn : '/monitor/';
+const returnPath = destinations.has(requestedReturn) ? requestedReturn : '/tools/';
 const accessScope = returnPath === '/tools/accounting/' ? 'accounting' : returnPath === '/tools/audit/' ? 'audit' : returnPath === '/extension/' ? 'extension' : 'monitor';
 returnLink.href = returnPath;
 returnLink.textContent = destinations.get(returnPath);
@@ -82,6 +82,14 @@ function formatAccessDate(value) {
 
 async function refreshSubscription(force = false) {
   if (!signedIn || !accountKey) return;
+  if (returnPath === '/access-invite/') {
+    returnLink.hidden = false;
+    checkSubscriptionStatus.hidden = true;
+    subscriptionStatus.hidden = false;
+    subscriptionStatus.dataset.state = 'success';
+    subscriptionStatus.textContent = 'Вход выполнен. Вернитесь к приглашению, чтобы активировать предоставленный доступ.';
+    return;
+  }
   const device = credentials();
   const key = device?.accountId + ':' + accountKey;
   if (accessRequest?.key === key) return accessRequest.pending;
